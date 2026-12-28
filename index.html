@@ -15,6 +15,30 @@
       catch(e){ document.documentElement.setAttribute('data-theme', 'dark'); }
     })();
   </script>
+  <script>
+    /* Auto-refresh the iOS Home-Screen web clip when a new version is deployed.
+       (iOS caches these aggressively; this checks the live file and reloads once if it changed.) */
+    (function () {
+      try {
+        var path = location.pathname;
+        if (/[?&]fresh=/.test(location.search)) {
+          try { history.replaceState(null, '', path); } catch (e) {}
+        }
+        fetch(path + '?_cb=' + Date.now(), { method: 'HEAD', cache: 'no-store' })
+          .then(function (r) {
+            var ver = r.headers.get('ETag') || r.headers.get('Last-Modified');
+            if (!ver) return;
+            var prev;
+            try { prev = localStorage.getItem('osaka-ver'); localStorage.setItem('osaka-ver', ver); }
+            catch (e) { return; }
+            if (prev && prev !== ver && !/[?&]fresh=/.test(location.search)) {
+              location.replace(path + '?fresh=' + Date.now());
+            }
+          })
+          .catch(function () {});
+      } catch (e) {}
+    })();
+  </script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;600;700&family=Playfair+Display:wght@400;700&family=Noto+Serif+JP:wght@300;400;700&display=swap" rel="stylesheet" />
